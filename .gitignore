@@ -1,0 +1,29 @@
+# .NET build outputs
+desktop/bin/
+desktop/obj/
+
+# IDE and editor files
+.vs/
+.idea/
+*.user
+*.suo
+
+# AVR generated build files
+firmware/*.elf
+firmware/*.map
+firmware/*.su
+firmware/*.o
+firmware/*.d
+
+# Development-only folders
+tests/
+TestDotnet/
+
+# Temporary and operating-system files
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# Local release packages
+/release-builds/

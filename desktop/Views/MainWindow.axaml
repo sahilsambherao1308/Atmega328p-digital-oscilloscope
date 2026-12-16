@@ -1,0 +1,595 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DesktopApp.ViewModels"
+        xmlns:views="using:DesktopApp.Views"
+        x:Class="DesktopApp.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Digital Oscilloscope"
+        Width="1360"
+        Height="780"
+        MinWidth="1100"
+        MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#12151A">
+
+    <Window.Styles>
+
+        <!-- ===== Typography =====
+             Inter for labels, monospace for every numeric readout. -->
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="#8794A2"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="#9AA5B1"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+        </Style>
+        <Style Selector="TextBlock.value">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+            <Setter Property="Foreground" Value="#E4E8ED"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.accent">
+            <Setter Property="Foreground" Value="#6DB1E6"/>
+        </Style>
+        <Style Selector="TextBlock.error">
+            <Setter Property="Foreground" Value="#E0875A"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="TextBlock.metric-label">
+            <Setter Property="Foreground" Value="#7F8B98"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.metric-value">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+            <Setter Property="Foreground" Value="#F2C94C"/>
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="TextBlock.timing-value">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+            <Setter Property="Foreground" Value="#B8C2CD"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+
+        <!-- ===== Surfaces ===== -->
+        <Style Selector="Border.panel">
+            <Setter Property="Background" Value="#1A1E24"/>
+            <Setter Property="BorderBrush" Value="#272D35"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+        <Style Selector="Border.strip">
+            <Setter Property="Background" Value="#151920"/>
+            <Setter Property="BorderBrush" Value="#272D35"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="#272D35"/>
+        </Style>
+
+        <!-- ===== Connection indicator ===== -->
+        <Style Selector="Ellipse.status">
+            <Setter Property="Fill" Value="#5B6672"/>
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Ellipse.status.connected">
+            <Setter Property="Fill" Value="#3FB68B"/>
+        </Style>
+
+        <!-- ===== Buttons ===== -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <Style Selector="Button.primary">
+            <Setter Property="Background" Value="#2F78B8"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#3D8BCD"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="#2F78B8"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#3A88CB"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#2A6AA3"/>
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1E232A"/>
+                <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5F6A76"/>
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3D8BCD"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#5FA3DA"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#5FA3DA"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#272D35"/>
+            </Style.Resources>
+        </Style>
+        <Style Selector="Button.run">
+            <Setter Property="Background" Value="#2A8A66"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#35A27A"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="#2A8A66"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#33A077"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#237556"/>
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1E232A"/>
+                <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5F6A76"/>
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="#35A27A"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#4FBA91"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#4FBA91"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#272D35"/>
+            </Style.Resources>
+        </Style>
+        <Style Selector="Button.stop">
+            <Setter Property="Background" Value="#B0443E"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#C9544D"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="#B0443E"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#C45049"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#963A35"/>
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1E232A"/>
+                <SolidColorBrush x:Key="ButtonForeground" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5F6A76"/>
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="#C9544D"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#D86E68"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#D86E68"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#272D35"/>
+            </Style.Resources>
+        </Style>
+        <Style Selector="Button.secondary">
+            <Setter Property="Background" Value="#252B33"/>
+            <Setter Property="Foreground" Value="#DDE3E9"/>
+            <Setter Property="BorderBrush" Value="#3A424D"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="ButtonBackground" Color="#252B33"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#2E3540"/>
+                <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#21262D"/>
+                <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="#1E232A"/>
+                <SolidColorBrush x:Key="ButtonForeground" Color="#DDE3E9"/>
+                <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="#DDE3E9"/>
+                <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#DDE3E9"/>
+                <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#5F6A76"/>
+                <SolidColorBrush x:Key="ButtonBorderBrush" Color="#3A424D"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#505B69"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#505B69"/>
+                <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="#272D35"/>
+            </Style.Resources>
+        </Style>
+
+        <!-- ===== Inputs ===== -->
+        <Style Selector="TextBox.input">
+            <Setter Property="Background" Value="#14181D"/>
+            <Setter Property="Foreground" Value="#E4E8ED"/>
+            <Setter Property="BorderBrush" Value="#343C46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="TextControlBackground" Color="#14181D"/>
+                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#14181D"/>
+                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#14181D"/>
+                <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#171B20"/>
+                <SolidColorBrush x:Key="TextControlBorderBrush" Color="#343C46"/>
+                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#4A5562"/>
+                <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#3D8BCD"/>
+                <SolidColorBrush x:Key="TextControlForeground" Color="#E4E8ED"/>
+                <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#E4E8ED"/>
+                <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#E4E8ED"/>
+            </Style.Resources>
+        </Style>
+
+        <Style Selector="TextBox.console">
+            <Setter Property="Background" Value="#0C0F13"/>
+            <Setter Property="Foreground" Value="#A9B8AE"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="TextControlBackground" Color="#0C0F13"/>
+                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#0C0F13"/>
+                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#0C0F13"/>
+                <SolidColorBrush x:Key="TextControlBorderBrush" Color="#0C0F13"/>
+                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#0C0F13"/>
+                <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#0C0F13"/>
+                <SolidColorBrush x:Key="TextControlForeground" Color="#A9B8AE"/>
+                <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#A9B8AE"/>
+                <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#A9B8AE"/>
+            </Style.Resources>
+        </Style>
+
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#14181D"/>
+            <Setter Property="Foreground" Value="#E4E8ED"/>
+            <Setter Property="BorderBrush" Value="#343C46"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Style.Resources>
+                <SolidColorBrush x:Key="ComboBoxBackground" Color="#14181D"/>
+                <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#1A2027"/>
+                <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#1A2027"/>
+                <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="#171B20"/>
+                <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#343C46"/>
+                <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#4A5562"/>
+                <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#3D8BCD"/>
+                <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="#1A1E24"/>
+                <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="#343C46"/>
+            </Style.Resources>
+        </Style>
+
+        <Style Selector="CheckBox">
+            <Setter Property="Foreground" Value="#DDE3E9"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style Selector="Slider">
+            <Style.Resources>
+                <SolidColorBrush x:Key="SliderTrackFill" Color="#323A45"/>
+                <SolidColorBrush x:Key="SliderTrackFillPointerOver" Color="#3C4551"/>
+                <SolidColorBrush x:Key="SliderTrackFillPressed" Color="#3C4551"/>
+                <SolidColorBrush x:Key="SliderTrackValueFill" Color="#3D8BCD"/>
+                <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#5FA3DA"/>
+                <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#5FA3DA"/>
+                <SolidColorBrush x:Key="SliderThumbBackground" Color="#D5DCE3"/>
+                <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#FFFFFF"/>
+                <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#FFFFFF"/>
+            </Style.Resources>
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="12" ColumnDefinitions="276,*" ColumnSpacing="12">
+
+        <!-- ================= LEFT: CONTROLS ================= -->
+        <Border Grid.Column="0" Classes="panel">
+            <Grid RowDefinitions="*,Auto">
+                <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="12" Margin="0,0,2,0">
+
+                        <!-- CONNECTION -->
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="section" Text="CONNECTION" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
+                                        VerticalAlignment="Center">
+                                <Ellipse Classes="status" Classes.connected="{Binding IsConnected}"/>
+                                <TextBlock Classes="mono"
+                                           Text="{Binding ConnectionStatus}"
+                                           ToolTip.Tip="{Binding ConnectionStatus}"
+                                           Foreground="#9AA5B1"
+                                           FontSize="11"
+                                           MaxWidth="140"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <ComboBox ItemsSource="{Binding AvailablePorts}"
+                                      SelectedItem="{Binding SelectedPort, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanConnect}"/>
+                            <Button Grid.Column="1"
+                                    Content="Scan"
+                                    Classes="secondary"
+                                    Width="58"
+                                    Command="{Binding RefreshPortsCommand}"
+                                    IsEnabled="{Binding CanConnect}"
+                                    ToolTip.Tip="Rescan serial ports"/>
+                        </Grid>
+
+                        <!-- One button, two states: Connect / Disconnect. -->
+                        <Button Content="CONNECT"
+                                Classes="primary"
+                                Command="{Binding ConnectCommand}"
+                                IsVisible="{Binding !IsConnected}"/>
+                        <Button Content="DISCONNECT"
+                                Classes="secondary"
+                                Command="{Binding DisconnectCommand}"
+                                IsVisible="{Binding IsConnected}"/>
+
+                        <Border Classes="rule"/>
+
+                        <!-- ACQUISITION -->
+                        <TextBlock Classes="section" Text="ACQUISITION"/>
+
+                        <Grid ColumnDefinitions="*,88" ColumnSpacing="8">
+                            <TextBlock Classes="label" Text="Samples / capture"/>
+                            <TextBox Grid.Column="1"
+                                     Classes="input"
+                                     Text="{Binding SampleCountInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="3"
+                                     TextAlignment="Right"
+                                     IsEnabled="{Binding CanEditAcquisitionSettings}"/>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="label" Text="Sample rate"/>
+                            <TextBlock Grid.Column="1" Classes="value accent"
+                                       Text="{Binding SamplingRateDisplay}"/>
+                        </Grid>
+                        <TextBlock Classes="error"
+                                   Text="{Binding AcquisitionConfigStatus}"
+                                   IsVisible="{Binding !IsAcquisitionConfigurationValid}"/>
+
+                        <!-- RUN and STOP share one slot; SINGLE sits beside it. -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button Content="RUN"
+                                    Classes="run"
+                                    Command="{Binding StartContinuousCommand}"
+                                    IsEnabled="{Binding CanStartContinuous}"
+                                    IsVisible="{Binding !IsContinuousMode}"/>
+                            <Button Content="STOP"
+                                    Classes="stop"
+                                    Command="{Binding StopContinuousCommand}"
+                                    IsEnabled="{Binding CanStopContinuous}"
+                                    IsVisible="{Binding IsContinuousMode}"/>
+                            <Button Grid.Column="1"
+                                    Content="SINGLE"
+                                    Classes="secondary"
+                                    Command="{Binding CaptureOnceCommand}"
+                                    IsEnabled="{Binding CanStartAcquisition}"/>
+                        </Grid>
+
+                        <Border Classes="rule"/>
+
+                        <!-- INPUT -->
+                        <TextBlock Classes="section" Text="INPUT"/>
+
+                        <CheckBox Content="AC coupling"
+                                  IsChecked="{Binding IsAcCoupled, Mode=TwoWay}"
+                                  ToolTip.Tip="Subtract the capture mean from the displayed trace (software only)."/>
+
+                        <Grid ColumnDefinitions="*,88" ColumnSpacing="8">
+                            <TextBlock Classes="label" Text="AVCC (V)"
+                                       ToolTip.Tip="Measured supply voltage. Software calibration only; the hardware reference is unchanged."/>
+                            <TextBox Grid.Column="1"
+                                     Classes="input"
+                                     Text="{Binding ReferenceVoltageInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="8"
+                                     TextAlignment="Right"
+                                     IsEnabled="{Binding CanEditAcquisitionSettings}"/>
+                        </Grid>
+                        <TextBlock Classes="error"
+                                   Text="{Binding ReferenceVoltageStatus}"
+                                   IsVisible="{Binding !IsReferenceVoltageValid}"/>
+
+                        <Border Classes="rule"/>
+
+                        <!-- VERTICAL -->
+                        <TextBlock Classes="section" Text="VERTICAL"/>
+
+                        <StackPanel Spacing="2">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="label" Text="Scale"/>
+                                <TextBlock Grid.Column="1" Classes="value accent"
+                                           Text="{Binding VerticalScaleLabel}"/>
+                            </Grid>
+                            <Slider Minimum="0.1"
+                                    Maximum="2.0"
+                                    Value="{Binding VerticalDivVolts, Mode=TwoWay}"
+                                    SmallChange="0.1"
+                                    LargeChange="0.1"
+                                    TickFrequency="0.1"
+                                    IsSnapToTickEnabled="True"/>
+                        </StackPanel>
+
+                        <StackPanel Spacing="2">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Classes="label" Text="Offset"/>
+                                <TextBlock Grid.Column="1" Classes="value"
+                                           Text="{Binding VerticalOffsetLabel}"/>
+                            </Grid>
+                            <Slider Minimum="-5.0"
+                                    Maximum="5.0"
+                                    Value="{Binding PlotVerticalOffsetVolts, Mode=TwoWay}"
+                                    SmallChange="0.05"
+                                    LargeChange="0.25"
+                                    TickFrequency="0.25"
+                                    IsSnapToTickEnabled="False"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <TextBlock Grid.Row="1"
+                           Classes="mono"
+                           Text="ADC0 · 10-bit · 500 kbaud · 8-N-1"
+                           Foreground="#5F6A76"
+                           FontSize="10"
+                           HorizontalAlignment="Center"
+                           Margin="0,10,0,0"/>
+            </Grid>
+        </Border>
+
+        <!-- ================= RIGHT: SCOPE + CONSOLE ================= -->
+        <Grid Grid.Column="1" RowDefinitions="*,150" RowSpacing="12">
+
+            <Border Grid.Row="0" Classes="panel">
+                <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+
+                    <!-- MEASUREMENTS -->
+                    <Border Grid.Row="0" Classes="strip">
+                        <Grid ColumnDefinitions="*,*,*,*,*">
+                            <StackPanel Grid.Column="0" Spacing="3" Margin="14,9">
+                                <TextBlock Classes="metric-label" Text="MAX"/>
+                                <TextBlock Classes="metric-value" Text="{Binding MaximumVoltageDisplay}"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" BorderBrush="#272D35" BorderThickness="1,0,0,0">
+                                <StackPanel Spacing="3" Margin="14,9">
+                                    <TextBlock Classes="metric-label" Text="MIN"/>
+                                    <TextBlock Classes="metric-value" Text="{Binding MinimumVoltageDisplay}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" BorderBrush="#272D35" BorderThickness="1,0,0,0">
+                                <StackPanel Spacing="3" Margin="14,9">
+                                    <TextBlock Classes="metric-label" Text="PEAK-TO-PEAK"/>
+                                    <TextBlock Classes="metric-value" Text="{Binding PeakToPeakVoltageDisplay}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" BorderBrush="#272D35" BorderThickness="1,0,0,0">
+                                <StackPanel Spacing="3" Margin="14,9">
+                                    <TextBlock Classes="metric-label" Text="MEAN"/>
+                                    <TextBlock Classes="metric-value" Text="{Binding AverageVoltageDisplay}"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="4" BorderBrush="#272D35" BorderThickness="1,0,0,0">
+                                <StackPanel Spacing="3" Margin="14,9">
+                                    <TextBlock Classes="metric-label" Text="FREQUENCY"/>
+                                    <TextBlock Classes="metric-value" Text="{Binding FrequencyDisplay}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- WAVEFORM -->
+                    <Border Grid.Row="1"
+                            Background="#0C0F13"
+                            BorderBrush="#2F3844"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            ClipToBounds="True">
+                        <Grid>
+                            <views:WaveformPlot
+                                Samples="{Binding PlotVoltageSamples}"
+                                SampleIntervalNanoseconds="{Binding PlotSampleIntervalNanoseconds}"
+                                VerticalRangeVolts="{Binding PlotVerticalRangeVolts}"
+                                VerticalOffsetVolts="{Binding PlotVerticalOffsetVolts}"
+                                RequestedTimeWindowSeconds="{Binding RequestedTimeWindowSeconds}"/>
+
+                            <StackPanel IsVisible="{Binding IsPlotEmpty}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Spacing="4"
+                                        IsHitTestVisible="False">
+                                <TextBlock Text="{Binding PlotStatusTitle}"
+                                           Foreground="#B8C2CD"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding PlotStatusDetail}"
+                                           Foreground="#6C7783"
+                                           FontSize="11"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           MaxWidth="440"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- TIMEBASE -->
+                    <StackPanel Grid.Row="2" Spacing="2">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Classes="label" Text="Timebase"
+                                       ToolTip.Tip="Total acquisition window of the next capture (10 divisions). The minimum rises with the sample count to stay within 8,400 S/s."/>
+                            <TextBlock Grid.Column="1" Classes="value accent"
+                                       Text="{Binding HorizontalTimebaseLabel}"/>
+                        </Grid>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <TextBlock Classes="mono" Text="{Binding MinimumTimebaseLabel}"
+                                       Foreground="#6C7783" FontSize="11"
+                                       VerticalAlignment="Center" MinWidth="44"/>
+                            <Slider Grid.Column="1"
+                                    Maximum="500"
+                                    Minimum="{Binding MinimumScanDurationMs}"
+                                    Value="{Binding ScanDurationMs, Mode=TwoWay}"
+                                    SmallChange="1"
+                                    LargeChange="10"
+                                    TickFrequency="1"
+                                    IsSnapToTickEnabled="True"/>
+                            <TextBlock Grid.Column="2" Classes="mono" Text="500 ms"
+                                       Foreground="#6C7783" FontSize="11"
+                                       VerticalAlignment="Center"/>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- TIMING -->
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="26">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="metric-label" Text="ACQUISITION" VerticalAlignment="Center"/>
+                            <TextBlock Classes="timing-value" Text="{Binding CaptureDurationDisplay}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="metric-label" Text="TRANSFER" VerticalAlignment="Center"/>
+                            <TextBlock Classes="timing-value" Text="{Binding PacketTransferDurationDisplay}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="metric-label" Text="DISPLAY" VerticalAlignment="Center"/>
+                            <TextBlock Classes="timing-value" Text="{Binding DisplayUpdateDurationDisplay}"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Classes="metric-label" Text="CYCLE" VerticalAlignment="Center"/>
+                            <TextBlock Classes="timing-value" Text="{Binding CycleDurationDisplay}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- CONSOLE -->
+            <Border Grid.Row="1" Classes="panel" Padding="12,10">
+                <Grid RowDefinitions="Auto,*" RowSpacing="8">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="section" Text="CONSOLE" VerticalAlignment="Center"/>
+                        <Button Grid.Column="1"
+                                Content="Clear"
+                                Classes="secondary"
+                                Command="{Binding ClearLogCommand}"
+                                HorizontalAlignment="Right"
+                                MinHeight="22"
+                                Padding="10,2"
+                                FontSize="11"/>
+                    </Grid>
+                    <Border Grid.Row="1"
+                            Background="#0C0F13"
+                            BorderBrush="#272D35"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            ClipToBounds="True">
+                        <ScrollViewer x:Name="LogScroll"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding LogLines}" Margin="8,6">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LogLine">
+                                        <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, Liberation Mono, monospace"
+                                                             FontSize="11"
+                                                             TextWrapping="NoWrap">
+                                            <Run Text="{Binding Time}" Foreground="#F2C94C"/>
+                                            <Run Text="  "/>
+                                            <Run Text="{Binding Text}" Foreground="#8FCB9B"/>
+                                        </SelectableTextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
