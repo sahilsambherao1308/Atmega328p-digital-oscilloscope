@@ -8,13 +8,6 @@ The project combines low-level embedded firmware written in C with a C# desktop 
 
 ![Oscilloscope screenshot 1](docs/Images/1.png)
 
-### Application Screenshots
-
-| Screenshot 2 | Screenshot 3 |
-|---|---|
-| ![Screenshot 2](docs/Images/2.png) | ![Screenshot 3](docs/Images/3.png) |
-
-![Screenshot 4](docs/Images/4.png)
 
 ## Test Demonstrations
 
